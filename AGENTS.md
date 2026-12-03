@@ -67,13 +67,13 @@ Each package supports:
 ```bash
 cd packages/cli
 npm run build    # TypeScript compilation
-npm run test     # Mocha tests
+npm run test     # Vitest tests
 npm run prepack  # Build + generate oclif manifest
 ```
 
 ## Testing
 
-- Uses **Mocha** with TypeScript support via `ts-node`
+- Uses **Vitest**, which runs the TypeScript tests directly
 - Test files follow pattern `test/**/*.test.ts`
 - Each package manages its own tests; `npm test` at the root runs them
   through Turborepo, after building what they depend on

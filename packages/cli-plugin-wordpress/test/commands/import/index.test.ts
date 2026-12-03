@@ -1,8 +1,9 @@
+import { resolve } from 'node:path';
 import { CmaClient } from '@datocms/cli-utils';
 import type { Client } from '@datocms/dashboard-client';
 import { runCommand } from '@oclif/test';
 import { fetch } from '@whatwg-node/fetch';
-import { expect } from 'chai';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildTestDashboardClient,
   createTestSite,
@@ -16,18 +17,22 @@ import { waitForMuxPlaybackId } from '../../../../../test-helpers/waitForMuxPlay
 
 const WP_URL = 'http://localhost:8081/';
 
+// Vitest hides the caller from oclif, so oclif cannot find the package root by
+// itself. Give the root to each command.
+const root = resolve(import.meta.dirname, '../../..');
+
 describe('Import from WP', () => {
   let dashboardClient: Client;
   let siteId: string | undefined;
 
-  before(async () => {
+  beforeAll(async () => {
     requireEnv('DATOCMS_ACCOUNT_EMAIL', 'DATOCMS_ACCOUNT_PASSWORD');
     await requireWordPress(WP_URL);
 
     dashboardClient = await buildTestDashboardClient();
   });
 
-  after(async () => {
+  afterAll(async () => {
     await destroyTestSite(dashboardClient, siteId);
   });
 
@@ -46,6 +51,7 @@ describe('Import from WP', () => {
 
     const { error: importError } = await runCommand(
       `wordpress:import --wp-url=${WP_URL} --wp-username=admin --wp-password=password --autoconfirm`,
+      { root },
     );
 
     // Without this, an import that fails outright shows up further down as

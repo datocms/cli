@@ -1,9 +1,10 @@
+import { resolve } from 'node:path';
 import { CmaClient } from '@datocms/cli-utils';
 import type { Client } from '@datocms/dashboard-client';
 import { runCommand } from '@oclif/test';
-import { expect } from 'chai';
 import type { Document } from 'datocms-structured-text-utils';
 import get from 'lodash/get';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildTestDashboardClient,
   createTestSite,
@@ -28,11 +29,15 @@ interface LandingPageType extends CmaClient.ApiTypes.Item {
   content: Document;
 }
 
+// Vitest hides the caller from oclif, so oclif cannot find the package root by
+// itself. Give the root to each command.
+const root = resolve(import.meta.dirname, '..');
+
 describe('Import from Contentful', () => {
   let dashboardClient: Client;
   let siteId: string | undefined;
 
-  before(async () => {
+  beforeAll(async () => {
     requireEnv(
       'DATOCMS_ACCOUNT_EMAIL',
       'DATOCMS_ACCOUNT_PASSWORD',
@@ -42,7 +47,7 @@ describe('Import from Contentful', () => {
     dashboardClient = await buildTestDashboardClient();
   });
 
-  after(async () => {
+  afterAll(async () => {
     await destroyTestSite(dashboardClient, siteId);
   });
 
@@ -63,6 +68,7 @@ describe('Import from Contentful', () => {
 
     const { error: skipContentError } = await runCommand(
       `contentful:import --contentful-token=${process.env.CONTENTFUL_TOKEN} --contentful-space-id=h8ccnsgl3udu --autoconfirm --only-content-type=landingPage --skip-content`,
+      { root },
     );
 
     if (skipContentError) {
@@ -79,6 +85,7 @@ describe('Import from Contentful', () => {
 
     const { error } = await runCommand(
       `contentful:import --contentful-token=${process.env.CONTENTFUL_TOKEN} --contentful-space-id=h8ccnsgl3udu --autoconfirm`,
+      { root },
     );
 
     if (error) {
