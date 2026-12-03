@@ -97,7 +97,13 @@ export async function buildTestDashboardClient(
  * account the whole suite shares.
  */
 export async function createTestSite(dashboardClient: Client, name: string) {
-  const site = await dashboardClient.sites.create({ name });
+  // A project name must be unique in the account, and all runs share the
+  // account. A suffix prevents a conflict with a run in progress, and with a
+  // project that a stopped run did not delete.
+  const suffix = Math.random().toString(36).slice(2, 8);
+  const site = await dashboardClient.sites.create({
+    name: `${name} ${suffix}`,
+  });
 
   console.log(`Project: https://${site.internal_subdomain}.admin.datocms.com/`);
 
