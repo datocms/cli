@@ -62,10 +62,14 @@ export default class Command extends CmaClientCommand {
 
       if (
         e instanceof CmaClient.ApiError &&
-        e.findError('INVALID_FIELD', {
-          field: 'name',
-          code: 'VALIDATION_UNIQUENESS',
-        })
+        // The API names the field `id`. Older versions of the API named it
+        // `name`, so accept both.
+        e.findError(
+          'INVALID_FIELD',
+          (details) =>
+            ['id', 'name'].includes(details.field as string) &&
+            details.code === 'VALIDATION_UNIQUENESS',
+        )
       ) {
         this.error(`An environment called "${newEnvId}" already exists`, {
           suggestions: [

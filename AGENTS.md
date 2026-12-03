@@ -77,14 +77,25 @@ npm run prepack  # Build + generate oclif manifest
 - Test files follow pattern `test/**/*.test.ts`
 - Each package manages its own tests; `npm test` at the root runs them
   through Turborepo, after building what they depend on
-- The WordPress and Contentful import suites talk to live APIs and create real
-  DatoCMS projects, which they delete afterwards. They need a `.env` at the root
-  (see `.env.sample`) and, for WordPress, `docker compose up` in its package.
-  `npm test` runs them, and so does `npm run release` — a release cannot be cut
-  without that setup. Each prerequisite is checked in a `before` hook that says
-  what is missing and how to fix it, so a misconfiguration fails as itself
-  rather than as a 401 halfway through an import
-- `packages/cli`'s suite needs nothing
+- The WordPress and Contentful import suites, and `packages/cli/test/live/`,
+  talk to live APIs and create real DatoCMS projects, which they delete
+  afterwards. They need a `.env` at the root (see `.env.sample`) and, for
+  WordPress, `docker compose up` in its package. `npm test` runs them, and so
+  does `npm run release` — a release cannot be cut without that setup. Each
+  prerequisite is checked in a `before` hook that says what is missing and how
+  to fix it, so a misconfiguration fails as itself rather than as a 401 halfway
+  through an import
+- `packages/cli`'s tests run every command in-process with `@oclif/test`. Each
+  test file gets an empty, temporary home directory and runs in it
+  (`test/helpers/isolate.ts`), so the tests never see the stored login,
+  installed plugins or `.env` of the person who runs them. The tests outside
+  `test/live/` need no network or account
+- `@oclif/test` splits command arguments on spaces, so a test cannot pass an
+  argument that contains a space
+- A test that needs a real stdin or a real child process (`cma:script` with a
+  script on stdin) starts the binary with `runBinary` from
+  `test/helpers/run.ts`. That runs the compiled `lib/`, not `src/`: run
+  `npm run build` before you run such a test on its own (`npm test` does it)
 
 ## Code Quality
 

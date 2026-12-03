@@ -217,11 +217,20 @@ declare global {
       if (opts.environment) env.DATOCMS_ENVIRONMENT = opts.environment;
       if (opts.baseUrl) env.DATOCMS_BASE_URL = opts.baseUrl;
 
-      const child = spawn('npx', ['tsx', runnerPath, scriptPath], {
-        cwd: this.rootPath,
-        env,
-        stdio: 'inherit',
-      });
+      // Run the script in one Node process that loads tsx, not through
+      // `npx tsx`. npx and the tsx CLI each start a child process, and
+      // SIGKILL does not go to child processes: on a timeout, the script
+      // continued to run after the CLI said that it stopped it. Node resolves
+      // `tsx` from the current directory, which is the workspace.
+      const child = spawn(
+        process.execPath,
+        ['--import', 'tsx', runnerPath, scriptPath],
+        {
+          cwd: this.rootPath,
+          env,
+          stdio: 'inherit',
+        },
+      );
 
       let timedOut = false;
       const killTimer =

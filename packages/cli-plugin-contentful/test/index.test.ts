@@ -31,7 +31,7 @@ interface LandingPageType extends CmaClient.ApiTypes.Item {
 
 // Vitest hides the caller from oclif, so oclif cannot find the package root by
 // itself. Give the root to each command.
-const root = resolve(import.meta.dirname, '..');
+const root = resolve(__dirname, '..');
 
 describe('Import from Contentful', () => {
   let dashboardClient: Client;
