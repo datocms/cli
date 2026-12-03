@@ -87,7 +87,7 @@ export async function readConfig(
   const config = JSON.parse(rawConfig);
 
   if (!isConfig(config)) {
-    throw new Error(`Invalid configuration file at "${fullPath}"!`);
+    throw new Error(`Invalid configuration file at "${fullPath}"`);
   }
 
   return config;

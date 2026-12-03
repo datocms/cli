@@ -43,7 +43,7 @@ module.exports = async (client) => {
 
   const article = await client.items.create({
     item_type: articleModel,
-    title: 'My first article!',
+    title: 'My first article',
   });
 }
 `.trim();
@@ -82,7 +82,7 @@ export default async function(client: Client): Promise<void> {
 
   const article = await client.items.create({
     item_type: articleModel,
-    title: 'My first article!',
+    title: 'My first article',
   });
 }
 `.trim();

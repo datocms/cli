@@ -20,8 +20,7 @@ export default class Command extends CmaClientCommand {
         force: flags.force,
       });
 
-      this.stopSpinner();
-      await this.playFace('sleepy');
+      await this.stopSpinnerWithFace('sleepy');
 
       return result;
     } catch (e) {

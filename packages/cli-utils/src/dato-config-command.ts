@@ -3,6 +3,7 @@ import { relative, resolve } from 'node:path';
 import { Flags } from '@oclif/core';
 import { BaseCommand } from './base-command';
 import { type Config, readConfig } from './config';
+import type { FaceName } from './faces';
 
 export abstract class DatoConfigCommand extends BaseCommand {
   static baseFlags = {
@@ -42,7 +43,15 @@ export abstract class DatoConfigCommand extends BaseCommand {
     }
   }
 
-  protected async saveDatoConfig(config: Config): Promise<void> {
+  /**
+   * Writes the configuration file. `face` is a face of the brand to play
+   * at the end of the line of the spinner: give it only when this is the
+   * last output of the command.
+   */
+  protected async saveDatoConfig(
+    config: Config,
+    face?: FaceName,
+  ): Promise<void> {
     this.startSpinner(`Writing "${this.datoConfigRelativePath}"`);
 
     try {
@@ -52,7 +61,11 @@ export abstract class DatoConfigCommand extends BaseCommand {
         'utf-8',
       );
 
-      this.stopSpinner();
+      if (face) {
+        await this.stopSpinnerWithFace(face);
+      } else {
+        this.stopSpinner();
+      }
     } catch (e) {
       this.stopSpinnerWithFailure();
 

@@ -28,7 +28,6 @@
     "dotenv": "^17.2.3",
     "env-paths": "^2.2.1",
     "lodash": "^4.17.21",
-    "serialize-error": "^8",
     "tty-table": "^7.2.3"
   },
   "gitHead": "09f72bd8742b2933271407559d9fbcc235662876",

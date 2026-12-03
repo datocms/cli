@@ -6,10 +6,14 @@
  * of oclif.
  *
  * The brand rule: one face for a moment, never a row of faces, never a face
- * in a sentence. Thus:
+ * in the middle of a sentence. A face comes after a full sentence, on the
+ * same line, joined to the last word (`DESIGN.md` of the website, "The Text
+ * Face Rule"). Thus:
  * - `createFaceSpinner` shows a face only while a task runs. When the task
  *   stops, the line becomes plain text.
- * - `playFace` shows one face. Use it one time for each command, at most.
+ * - `playFace` shows one face at the end of the last line of a command. Use
+ *   it one time for each command, at most. Do not put a face on a line of
+ *   its own.
  *
  * The names of the faces are the names in the website
  * (`src/lib/motion/faces.ts`). The animations are shorter here (1 to 2
@@ -382,6 +386,16 @@ export interface FaceOptions {
   stream?: FaceStream;
   /** Set this to ignore `facesEnabled`. */
   animated?: boolean;
+  /**
+   * The sentence that the face ends. The face goes on the same line, after
+   * one space.
+   */
+  text?: string;
+  /**
+   * Gives the color of the line. It gets the text and the face together,
+   * thus the two always have the same color.
+   */
+  style?: (line: string) => string;
 }
 
 export interface FaceSpinner {
@@ -389,6 +403,12 @@ export interface FaceSpinner {
   start(): void;
   /** Stops the face. The line becomes `label... message`. */
   stop(message?: string): void;
+  /**
+   * Stops the face of the task, then plays the face `name` at the end of
+   * the line: `label... message [••]`. When the faces are not enabled, the
+   * result is the same as `stop`.
+   */
+  stopWithFace(name: FaceName, message?: string): Promise<void>;
   /** Stops the face with a failure message. */
   fail(message?: string): void;
 }
@@ -534,6 +554,30 @@ export function createFaceSpinner(
     showCursor?.();
   };
 
+  const stopWithFace = async (name: FaceName, message = 'done') => {
+    if (!active || !animated) {
+      stop(message);
+      return;
+    }
+    active = false;
+
+    clearInterval(timer);
+    unwatch?.();
+    if (lineInUse) {
+      write('\n');
+    }
+
+    try {
+      await playFace(name, {
+        stream,
+        animated: true,
+        text: `${label}... ${message}`,
+      });
+    } finally {
+      showCursor?.();
+    }
+  };
+
   return {
     start() {
       if (active) {
@@ -563,7 +607,8 @@ export function createFaceSpinner(
       timer.unref();
     },
     stop,
-    fail(message = 'FAILED!') {
+    stopWithFace,
+    fail(message = 'FAILED') {
       stop(message);
     },
   };
@@ -575,16 +620,20 @@ const sleep = (ms: number) =>
   });
 
 /**
- * Plays a face on a line of its own, and leaves its final glyphs there.
+ * Plays a face at the end of a line, and leaves its final glyphs there.
+ *
+ * `options.text` is the sentence that the face ends: the face comes after
+ * it, on the same line. Each command that shows a face gives a text. With
+ * no text, the face is alone on the line: the brand permits this only where
+ * no sentence is possible.
  *
  * The promise resolves when the animation ends, after 1 to 2 seconds. For
  * a face with no wait (a fatal error), write `faces[name].face` instead.
  *
- * When the faces are not enabled, this function writes nothing.
+ * When the faces are not enabled, this function writes the text only.
  *
  * ```ts
- * this.log('Logged in.');
- * await playFace('wave');
+ * await playFace('wave', { text: 'Logged in.' });
  * ```
  */
 export async function playFace(
@@ -592,21 +641,48 @@ export async function playFace(
   options: FaceOptions = {},
 ): Promise<void> {
   const stream = options.stream ?? process.stderr;
+  const write = stream.write.bind(stream);
+  const style = options.style ?? ((line: string) => line);
+
+  // Only the last line of the text can be drawn again in its place. The
+  // lines before it are written one time.
+  const lines = options.text?.split('\n');
+  const lastLine = lines?.pop();
+  if (lines && lines.length > 0) {
+    write(`${style(lines.join('\n'))}\n`);
+  }
+
+  const line = (glyphs: string) =>
+    style(lastLine === undefined ? glyphs : `${lastLine} ${glyphs}`);
 
   if (!(options.animated ?? facesEnabled(stream))) {
+    if (lastLine !== undefined) {
+      write(`${style(lastLine)}\n`);
+    }
     return;
   }
 
   const { face, frames } = faces[name];
-  const write = stream.write.bind(stream);
+
+  // A line that wraps cannot be drawn again in its place: write the final
+  // glyphs one time, with no animation.
+  const width =
+    (lastLine ?? '').replace(ANSI_CODES, '').length +
+    1 +
+    Math.max(face.length, ...frames.map((frame) => frame.text.length));
+  if (stream.columns && width >= stream.columns) {
+    write(`${line(face)}\n`);
+    return;
+  }
+
   const showCursor = hideCursor(write);
 
   try {
     for (const frame of frames) {
-      write(`\r${frame.text}${ERASE_TO_END}`);
+      write(`\r${line(frame.text)}${ERASE_TO_END}`);
       await sleep(frame.ms);
     }
-    write(`\r${face}${ERASE_TO_END}\n`);
+    write(`\r${line(face)}${ERASE_TO_END}\n`);
   } finally {
     showCursor();
   }

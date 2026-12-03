@@ -59,7 +59,7 @@ export default class WpTags extends BaseStep {
     task: ListrTaskWrapper<Context, ListrRendererFactory>,
   ): Promise<void> {
     if (!(ctx.wpTags && ctx.datoItemTypes.tag)) {
-      throw new Error('This should not happen!');
+      throw new Error('This should not happen');
     }
 
     const wpTags = ctx.wpTags;

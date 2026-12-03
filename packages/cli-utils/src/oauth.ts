@@ -72,7 +72,7 @@ const SUCCESS_HTML = `<!DOCTYPE html>
 <head><title>DatoCMS CLI</title></head>
 <body style="font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
   <div style="text-align: center;">
-    <h1>Login successful!</h1>
+    <h1>Login successful</h1>
     <p>You can close this tab and return to the terminal.</p>
   </div>
 </body>

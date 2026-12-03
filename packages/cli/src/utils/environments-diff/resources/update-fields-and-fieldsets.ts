@@ -431,7 +431,7 @@ function updateState({
   });
 
   if (entityPositionAfterUpdate > maxPosition + 1) {
-    throw new InvalidMovement('Something went wrong!');
+    throw new InvalidMovement('Something went wrong');
   }
 
   entityInState.attributes.position = entityPositionAfterUpdate;

@@ -95,7 +95,7 @@ export default class Command extends CmaClientCommand {
     try {
       await access(migrationsDir);
     } catch {
-      this.error(`Directory "${migrationsDir}" does not exist!`, {
+      this.error(`Directory "${migrationsDir}" does not exist`, {
         code: 'NO_MIGRATIONS_DIRECTORY',
       });
     }
@@ -104,7 +104,7 @@ export default class Command extends CmaClientCommand {
       try {
         await access(migrationsTsconfig);
       } catch {
-        this.error(`File "${migrationsTsconfig}" does not exist!`, {
+        this.error(`File "${migrationsTsconfig}" does not exist`, {
           code: 'NO_MIGRATIONS_TSCONFIG',
         });
       }
@@ -122,7 +122,7 @@ export default class Command extends CmaClientCommand {
       this.error(
         `You have no permissions to access the "${
           sourceEnvId ? `"${sourceEnvId}"` : 'primary'
-        }" environment!`,
+        }" environment`,
         { code: 'ENVIRONMENT_NOT_ACCESSIBLE' },
       );
     }
@@ -146,7 +146,7 @@ export default class Command extends CmaClientCommand {
       if (destinationIsPrimary) {
         if (!allowPrimary) {
           this.error(
-            'Running migrations on primary environment is not allowed!',
+            'Running migrations on primary environment is not allowed',
             {
               code: 'PRIMARY_ENVIRONMENT_NOT_ALLOWED',
               suggestions: [
@@ -223,16 +223,17 @@ export default class Command extends CmaClientCommand {
       );
     }
 
-    this.log(
-      migrationScriptsToRun.length === 0
-        ? 'No new migration scripts to run, skipping operation'
-        : dryRun
-          ? `Successfully simulated ${migrationScriptsToRun.length} migration scripts (dry run, no changes were made)`
-          : `Successfully run ${migrationScriptsToRun.length} migration scripts`,
-    );
-
     if (migrationScriptsToRun.length > 0 && !dryRun) {
-      await this.playFace('approved');
+      await this.logWithFace(
+        `Successfully run ${migrationScriptsToRun.length} migration scripts`,
+        'approved',
+      );
+    } else {
+      this.log(
+        migrationScriptsToRun.length === 0
+          ? 'No new migration scripts to run, skipping operation'
+          : `Successfully simulated ${migrationScriptsToRun.length} migration scripts (dry run, no changes were made)`,
+      );
     }
 
     return {
@@ -372,7 +373,7 @@ export default class Command extends CmaClientCommand {
       );
 
       if (existingEnvironment) {
-        this.error(`Environment "${destinationEnvId}" already exists!`, {
+        this.error(`Environment "${destinationEnvId}" already exists`, {
           code: 'ENVIRONMENT_ALREADY_EXISTS',
           suggestions: [
             `To execute the migrations inside the existing environment, run "${this.config.bin} migrations:run --source=${destinationEnvId} --in-place"`,

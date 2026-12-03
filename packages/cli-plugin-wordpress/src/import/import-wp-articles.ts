@@ -41,7 +41,7 @@ export default class WpArticles extends BaseStep {
         ctx.datoItemTypes.tag
       )
     ) {
-      throw new Error('This should not happen!');
+      throw new Error('This should not happen');
     }
 
     const itemType = await this.client.itemTypes.create({
@@ -133,7 +133,7 @@ export default class WpArticles extends BaseStep {
         ctx.authorsMapping
       )
     ) {
-      throw new Error('This should not happen!');
+      throw new Error('This should not happen');
     }
 
     const wpArticles = ctx.wpArticles;

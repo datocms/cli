@@ -95,7 +95,7 @@ describe('API token lookup', () => {
     ]);
 
     expect(error?.message).toContain(
-      'Cannot find an API token to use to call DatoCMS!',
+      'Cannot find an API token to use to call DatoCMS',
     );
   });
 

@@ -20,15 +20,14 @@ export default class Command extends CmaClientCommand {
     try {
       const result = await this.client.environments.promote(envId);
 
-      this.stopSpinner();
-      await this.playFace('cheer');
+      await this.stopSpinnerWithFace('cheer');
 
       return result;
     } catch (e) {
       this.stopSpinnerWithFailure();
 
       if (e instanceof CmaClient.ApiError && e.findError('NOT_FOUND')) {
-        this.error(`An environment called "${envId}" does not exist!`, {
+        this.error(`An environment called "${envId}" does not exist`, {
           code: 'ENVIRONMENT_NOT_FOUND',
         });
       }

@@ -263,14 +263,16 @@ export default class Command extends DatoConfigCommand {
       },
     };
 
-    await this.saveDatoConfig({
-      ...this.datoConfig,
-      profiles: {
-        ...this.datoConfig?.profiles,
-        [profileId]: newProfileConfig,
+    await this.saveDatoConfig(
+      {
+        ...this.datoConfig,
+        profiles: {
+          ...this.datoConfig?.profiles,
+          [profileId]: newProfileConfig,
+        },
       },
-    });
-    await this.playFace('happy');
+      'happy',
+    );
   }
 
   private async askAuthMethod(
@@ -358,7 +360,7 @@ export default class Command extends DatoConfigCommand {
 
     await saveCredentials(credentials);
 
-    this.log(chalk.green('Login successful!'));
+    this.log(chalk.green('Login successful.'));
     this.log();
 
     return credentials;

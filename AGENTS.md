@@ -34,7 +34,7 @@ The packages live under `packages/` and are **npm workspaces**. **Turborepo** ru
 - Commands extend base classes from `@datocms/cli-utils`
 - API interactions through DatoCMS REST clients
 - Step-based processing for complex operations (imports, migrations)
-- The text faces of the brand (`[••]`) are in `packages/cli-utils/src/faces.ts`. `startSpinner` shows one while a task runs, and `this.playFace(name)` plays one at the end of a command: one time for each command at most, and only for a moment that matters. They show only to a person at a terminal, never with `--json`, in a pipe or in CI
+- The text faces of the brand (`[••]`) are in `packages/cli-utils/src/faces.ts`. `startSpinner` shows one while a task runs, and `this.logWithFace(message, name)` and `this.stopSpinnerWithFace(name)` play one at the end of the last line of a command: one time for each command at most, and only for a moment that matters. A face ends a full sentence, on the same line and in the same color: never put a face on a line of its own, or in the middle of a sentence. They show only to a person at a terminal, never with `--json`, in a pipe or in CI
 
 ## Development Commands
 

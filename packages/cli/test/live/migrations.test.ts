@@ -115,7 +115,7 @@ describe('migrations:run', () => {
     const { error } = await api('migrations:run');
 
     expect(error?.message).toContain(
-      `Environment "${primaryId}-post-migrations" already exists!`,
+      `Environment "${primaryId}-post-migrations" already exists`,
     );
   });
 
@@ -136,7 +136,7 @@ describe('migrations:run', () => {
     const { error } = await api('migrations:run', '--in-place');
 
     expect(error?.message).toContain(
-      'Running migrations on primary environment is not allowed!',
+      'Running migrations on primary environment is not allowed',
     );
   });
 

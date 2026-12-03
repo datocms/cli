@@ -111,7 +111,7 @@ describe('the faces of the brand', () => {
     spinner.fail();
     await playFace('wave', { stream });
 
-    expect(written).toEqual(['Forking... ', 'FAILED!\n']);
+    expect(written).toEqual(['Forking... ', 'FAILED\n']);
   });
 
   it('does not animate a line that is too long for the terminal', () => {
@@ -125,6 +125,47 @@ describe('the faces of the brand', () => {
     spinner.stop();
 
     expect(written).toEqual(['A long label here... ', 'done\n']);
+  });
+
+  it('ends the sentence with the face, on the same line', async () => {
+    const { stream, written } = recorder({ isTTY: true, columns: 80 });
+
+    await playFace('wink', {
+      stream,
+      animated: true,
+      text: 'Logged in.',
+      style: (line) => `<${line}>`,
+    });
+
+    // The style gets the text and the face together.
+    expect(written.at(-2)).toBe('\r<Logged in. [••]>\u001B[K\n');
+    expect(written.every((text) => !text.includes('\n['))).toBe(true);
+  });
+
+  it('writes only the sentence when the faces are not enabled', async () => {
+    const { stream, written } = recorder();
+
+    await playFace('wink', { stream, text: 'Logged in.' });
+
+    expect(written).toEqual(['Logged in.\n']);
+  });
+
+  it('does not animate a sentence that is too long for the terminal', async () => {
+    const { stream, written } = recorder({ isTTY: true, columns: 12 });
+
+    await playFace('wink', { stream, animated: true, text: 'Logged in.' });
+
+    expect(written).toEqual(['Logged in. [••]\n']);
+  });
+
+  it('plays the face at the end of the line of the spinner', async () => {
+    const { stream, written } = recorder({ isTTY: true, columns: 80 });
+    const spinner = createFaceSpinner('Forking', { stream, animated: true });
+
+    spinner.start();
+    await spinner.stopWithFace('wink');
+
+    expect(written.at(-3)).toBe('\rForking... done [••]\u001B[K\n');
   });
 
   it('plays a reaction and leaves its final glyphs', async () => {

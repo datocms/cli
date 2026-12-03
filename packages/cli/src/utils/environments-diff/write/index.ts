@@ -179,7 +179,7 @@ export function write(
         return buildCommentNode(command);
       }
       default: {
-        throw new Error('Type not handled!');
+        throw new Error('Type not handled');
       }
     }
   });

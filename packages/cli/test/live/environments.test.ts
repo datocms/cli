@@ -96,7 +96,7 @@ describe('environments', () => {
     const { error } = await api('environments:promote', 'missing');
 
     expect(error?.message).toContain(
-      'An environment called "missing" does not exist!',
+      'An environment called "missing" does not exist',
     );
   });
 

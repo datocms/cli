@@ -32,6 +32,19 @@ export const logLevelOptions = Object.keys(logLevelMap) as LogLevelFlagEnum[];
 export type LogLevelModeEnum = 'stdout' | 'file' | 'directory';
 export const logLevelModes = ['stdout', 'file', 'directory'];
 
+/**
+ * Where the CLI found the API token. The permissions of the token have a
+ * different origin for each source, thus the help for a permission error is
+ * different too.
+ */
+type ApiTokenSource =
+  | { type: 'flag' }
+  | { type: 'linkedProject' }
+  | { type: 'env'; name: string };
+
+const AUTHORIZED_APPLICATIONS_URL =
+  'https://dashboard.datocms.com/account/applications';
+
 export abstract class CmaClientCommand extends DatoProfileConfigCommand {
   static baseFlags = {
     ...DatoProfileConfigCommand.baseFlags,
@@ -53,6 +66,8 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
   };
 
   protected client!: Client;
+
+  private apiTokenSource?: ApiTokenSource;
 
   protected async init(): Promise<void> {
     await super.init();
@@ -76,6 +91,9 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
     const { flags } = await this.parse(this.ctor as typeof CmaClientCommand);
 
     let apiToken = flags['api-token'];
+    let apiTokenSource: ApiTokenSource | undefined = apiToken
+      ? { type: 'flag' }
+      : undefined;
 
     const baseUrl = flags['base-url'] || this.datoProfileConfig?.baseUrl;
 
@@ -93,14 +111,22 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
         this.datoProfileConfig.siteId,
         this.datoProfileConfig.organizationId,
       );
+
+      if (apiToken) {
+        apiTokenSource = { type: 'linkedProject' };
+      }
     }
 
     if (!apiToken) {
       apiToken = process.env[apiTokenEnvName];
+
+      if (apiToken) {
+        apiTokenSource = { type: 'env', name: apiTokenEnvName };
+      }
     }
 
     if (!apiToken) {
-      this.error('Cannot find an API token to use to call DatoCMS!', {
+      this.error('Cannot find an API token to use to call DatoCMS', {
         code: 'NO_API_TOKEN',
         suggestions: [
           `The API token to use is determined by looking at:
@@ -110,6 +136,8 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
         ],
       });
     }
+
+    this.apiTokenSource = apiTokenSource;
 
     return {
       apiToken,
@@ -220,40 +248,65 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
     }
   }
 
-  protected async catch(
-    err: Error & { exitCode?: number | undefined },
-  ): Promise<void> {
-    try {
-      return await super.catch(err);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.findError('INVALID_AUTHORIZATION_HEADER')) {
-          // Keep the code of the API error. The telemetry event contains
-          // the code, and never the message.
-          this.error('Invalid API token', {
-            code: 'INVALID_AUTHORIZATION_HEADER',
-            suggestions: [
-              'Run "datocms login" to re-authenticate',
-              'Use --api-token to provide a valid token',
-            ],
-          });
-        }
-
-        if (err.findError('INSUFFICIENT_PERMISSIONS')) {
-          this.error(
-            'The API token does not have the necessary permission to perform the operation',
-            {
-              code: 'INSUFFICIENT_PERMISSIONS',
-              suggestions: [
-                'Check your project permissions in the DatoCMS dashboard',
-                'Use --api-token to provide a token with the required permissions',
-              ],
-            },
-          );
-        }
-      }
-
-      throw err;
+  protected explainError(err: Error): void {
+    if (!(err instanceof ApiError)) {
+      return;
     }
+
+    if (err.findError('INVALID_AUTHORIZATION_HEADER')) {
+      // Keep the code of the API error. The telemetry event contains
+      // the code, and never the message.
+      this.error('Invalid API token', {
+        code: 'INVALID_AUTHORIZATION_HEADER',
+        suggestions: [
+          'Run "datocms login" to re-authenticate',
+          'Use --api-token to provide a valid token',
+        ],
+      });
+    }
+
+    if (err.findError('INSUFFICIENT_PERMISSIONS')) {
+      this.explainInsufficientPermissions();
+    }
+  }
+
+  /**
+   * The API error does not say which limit refused the operation. Thus give
+   * each limit that applies to the source of the token, and say where the
+   * user can change it. Roles and API tokens are in the settings of the
+   * project. The level of access of the CLI is in the account dashboard.
+   */
+  private explainInsufficientPermissions(): never {
+    const code = 'INSUFFICIENT_PERMISSIONS';
+
+    if (this.apiTokenSource?.type === 'linkedProject') {
+      // The token of a linked project has the role of the account in the
+      // project. The level of access that the account gave to the CLI at
+      // login can decrease that role.
+      this.error(
+        'Your DatoCMS account does not have the necessary permission to perform the operation in this project',
+        {
+          code,
+          suggestions: [
+            'Your role in the project can be the limit: ask an administrator of the project for a role with more permissions (Project settings > Collaborators, or Roles)',
+            `The level of access that you gave to the CLI can be the limit: see it at ${AUTHORIZED_APPLICATIONS_URL}, and run "datocms login" again to select a different level`,
+            'Use --api-token to provide a token with the required permissions',
+          ],
+        },
+      );
+    }
+
+    this.error(
+      'The API token does not have the necessary permission to perform the operation',
+      {
+        code,
+        suggestions: [
+          'Give the token a role with more permissions in the settings of the project (Project settings > API tokens)',
+          this.apiTokenSource?.type === 'env'
+            ? `Put a token with the required permissions in ${this.apiTokenSource.name}, or use --api-token`
+            : 'Use --api-token to provide a token with the required permissions',
+        ],
+      },
+    );
   }
 }

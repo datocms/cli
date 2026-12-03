@@ -20,7 +20,7 @@ export default class Enable extends BaseCommand {
         `Your choice is saved, but telemetry stays disabled while ${optOut}.`,
       );
     } else {
-      this.log('Telemetry is now enabled on this machine. Thank you!');
+      this.log('Telemetry is now enabled on this machine. Thank you.');
     }
 
     this.log(`Details on what the CLI collects: ${TELEMETRY_DOCS_URL}`);

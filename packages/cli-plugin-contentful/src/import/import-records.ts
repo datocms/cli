@@ -89,7 +89,7 @@ export default class ImportRecords extends BaseStep {
           const contentfulContent = entry.fields[contentfulFieldApiKey];
 
           if (!datoField) {
-            throw new Error('Missing field, This should not happen!');
+            throw new Error('Missing field, This should not happen');
           }
 
           let fieldValue: FieldValue = null;
@@ -237,7 +237,7 @@ export default class ImportRecords extends BaseStep {
           try {
             notify(`Publish ${datoItemId}...`);
             await this.client.items.publish(datoItemId);
-            notify('Done!');
+            notify('Done');
           } catch {
             notify(
               `Cannot publish record: ${datoItemId}. Contentful allows published records with draft links while DatoCMS doesn't.`,

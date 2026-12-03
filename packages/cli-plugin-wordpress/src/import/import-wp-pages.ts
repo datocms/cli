@@ -36,7 +36,7 @@ export default class WpPages extends BaseStep {
 
   async createPageModel(ctx: Context): Promise<void> {
     if (!ctx.datoItemTypes.author) {
-      throw new Error('This should not happen!');
+      throw new Error('This should not happen');
     }
 
     const itemType = await this.client.itemTypes.create({
@@ -102,7 +102,7 @@ export default class WpPages extends BaseStep {
         ctx.authorsMapping
       )
     ) {
-      throw new Error('This should not happen!');
+      throw new Error('This should not happen');
     }
 
     const wpPages = ctx.wpPages;

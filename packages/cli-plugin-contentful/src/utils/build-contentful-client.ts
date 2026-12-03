@@ -28,7 +28,7 @@ export async function cfEnvironmentApi({
 }: ContentfulClientType): Promise<Environment> {
   if (!(contentfulToken && contentfulSpaceId)) {
     throw new Error(
-      'You need to provide a read-only Contentful API token and a Contentful space ID!',
+      'You need to provide a read-only Contentful API token and a Contentful space ID',
     );
   }
 
@@ -92,7 +92,7 @@ export async function cfEnvironmentApi({
 
   if (!environment) {
     throw new Error(
-      `Could not find environment named "${contentfulEnvironment}"!`,
+      `Could not find environment named "${contentfulEnvironment}"`,
     );
   }
 

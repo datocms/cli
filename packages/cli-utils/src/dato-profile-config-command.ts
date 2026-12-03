@@ -73,7 +73,7 @@ export abstract class DatoProfileConfigCommand extends DatoConfigCommand {
     this.requireDatoConfig();
 
     if (!this.datoProfileConfig) {
-      this.error('No profile specified!', {
+      this.error('No profile specified', {
         code: 'NO_PROFILE',
         suggestions: [
           'Provide the --profile option or specify a DATOCMS_PROFILE env variable',
