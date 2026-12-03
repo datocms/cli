@@ -28,5 +28,6 @@ export default class Logout extends BaseCommand {
 
     await deleteCredentials();
     this.log(chalk.green('Logged out successfully.'));
+    await this.playFace('kiss');
   }
 }

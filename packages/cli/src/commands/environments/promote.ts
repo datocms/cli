@@ -21,6 +21,7 @@ export default class Command extends CmaClientCommand {
       const result = await this.client.environments.promote(envId);
 
       this.stopSpinner();
+      await this.playFace('cheer');
 
       return result;
     } catch (e) {

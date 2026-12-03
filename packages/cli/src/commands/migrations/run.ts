@@ -231,6 +231,10 @@ export default class Command extends CmaClientCommand {
           : `Successfully run ${migrationScriptsToRun.length} migration scripts`,
     );
 
+    if (migrationScriptsToRun.length > 0 && !dryRun) {
+      await this.playFace('approved');
+    }
+
     return {
       environmentId: destinationEnvId,
       runMigrationScripts: migrationScriptsToRun.map((s) => s.path),

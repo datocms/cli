@@ -56,6 +56,7 @@
       "init": "./lib/hooks/init",
       "finally": "./lib/hooks/finally"
     },
+    "helpClass": "./lib/help",
     "plugins": [
       "@oclif/plugin-help",
       "@oclif/plugin-plugins",

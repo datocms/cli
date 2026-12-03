@@ -11,6 +11,7 @@ export * from './config';
 export * from './credentials';
 export * from './dato-config-command';
 export * from './dato-profile-config-command';
+export * from './faces';
 export * from './fuzzyScore';
 export * from './oauth';
 export * from './schema-info';

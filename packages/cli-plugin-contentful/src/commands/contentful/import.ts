@@ -286,5 +286,6 @@ export default class ImportCommand extends CmaClientCommand {
     );
 
     await tasks.run();
+    await this.playFace('dance');
   }
 }

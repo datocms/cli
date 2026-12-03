@@ -270,6 +270,7 @@ export default class Command extends DatoConfigCommand {
         [profileId]: newProfileConfig,
       },
     });
+    await this.playFace('happy');
   }
 
   private async askAuthMethod(

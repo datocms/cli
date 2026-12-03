@@ -1,7 +1,13 @@
-import { Command, ux } from '@oclif/core';
+import { Command } from '@oclif/core';
 import { get } from 'lodash';
 import { serializeError } from 'serialize-error';
 import TtyTable from 'tty-table';
+import {
+  type FaceName,
+  type FaceSpinner,
+  createFaceSpinner,
+  playFace,
+} from './faces';
 
 export abstract class BaseCommand extends Command {
   static flags = {};
@@ -13,34 +19,39 @@ export abstract class BaseCommand extends Command {
     return { error: { message: err.message, ...err } };
   }
 
-  protected startSpinner(
-    action: string,
-    status?: string,
-    opts?: {
-      stdout?: boolean;
-    },
-  ): void {
+  private spinner: FaceSpinner | undefined;
+
+  protected startSpinner(action: string): void {
     if (this.jsonEnabled()) {
       return;
     }
 
-    ux.action.start(action, status, opts);
+    this.spinner?.stop();
+    this.spinner = createFaceSpinner(action);
+    this.spinner.start();
   }
 
   protected stopSpinner(message?: string): void {
-    if (this.jsonEnabled()) {
-      return;
-    }
-
-    ux.action.stop(message);
+    this.spinner?.stop(message);
+    this.spinner = undefined;
   }
 
   protected stopSpinnerWithFailure(): void {
+    this.spinner?.fail();
+    this.spinner = undefined;
+  }
+
+  /**
+   * Plays a face of the brand at the end of a command, for a person at a
+   * terminal. With `--json`, in a pipe or in CI, this function does
+   * nothing. Use it one time for each command, at most.
+   */
+  protected async playFace(name: FaceName): Promise<void> {
     if (this.jsonEnabled()) {
       return;
     }
 
-    ux.action.stop('FAILED!');
+    await playFace(name);
   }
 
   protected printTable<T extends Record<string, unknown>>(
@@ -62,6 +73,9 @@ export abstract class BaseCommand extends Command {
   protected catch(
     error: Error & { exitCode?: number | undefined },
   ): Promise<any> {
+    // A spinner that still runs must not draw on the text of the error.
+    this.stopSpinnerWithFailure();
+
     const serialized = serializeError(error);
 
     if (!('oclif' in serialized)) {

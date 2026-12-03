@@ -9,6 +9,7 @@ export default class Command extends CmaClientCommand {
     try {
       const result = await this.client.maintenanceMode.deactivate();
       this.stopSpinner();
+      await this.playFace('wink');
 
       return result;
     } catch (e) {

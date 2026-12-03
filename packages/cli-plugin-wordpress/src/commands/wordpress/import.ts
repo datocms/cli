@@ -204,5 +204,6 @@ export default class ImportCommand extends CmaClientCommand {
     );
 
     await tasks.run({ datoItemTypes: {} });
+    await this.playFace('dance');
   }
 }

@@ -72,5 +72,6 @@ export default class Login extends BaseCommand {
 
     this.log();
     this.log(chalk.green('Login successful! Credentials saved.'));
+    await this.playFace('wave');
   }
 }

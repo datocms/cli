@@ -21,6 +21,7 @@ export default class Command extends CmaClientCommand {
       });
 
       this.stopSpinner();
+      await this.playFace('sleepy');
 
       return result;
     } catch (e) {
