@@ -34,6 +34,7 @@ export abstract class DatoConfigCommand extends BaseCommand {
   protected requireDatoConfig(): void {
     if (!this.datoConfig) {
       this.error(`No config file found in "${this.datoConfigRelativePath}"`, {
+        code: 'NO_CONFIG_FILE',
         suggestions: [
           `Configure a local configuration profile with "${this.config.bin} profile:set"`,
         ],

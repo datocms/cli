@@ -5,6 +5,7 @@ DatoCMS CLI tool for managing DatoCMS projects, environments and schemas.
 <!-- toc -->
 * [DatoCMS CLI](#datocms-cli)
 * [Usage](#usage)
+* [Telemetry](#telemetry)
 * [Commands](#commands)
 <!-- tocstop -->
 
@@ -30,6 +31,51 @@ USAGE
   $ datocms COMMAND
 ...
 ```
+
+# Telemetry
+
+The CLI collects anonymous usage data. It tells us which commands and flags
+people use, where commands fail, and which versions of the CLI and of Node.js
+we must support. The first time that you run a command, the CLI prints a notice
+about this.
+
+Each time that a command ends, the CLI sends one event with this data:
+
+- The name of the command, and the names of the flags that you used, also
+  when an environment variable (for example `DATOCMS_PROFILE`) gives the value.
+  Never the value of a flag or of an argument.
+- If the command succeeded or failed, its exit code and how long it took. For
+  a failure, the type of the error, its code (for example
+  `INVALID_AUTHORIZATION_HEADER`), and the file and line of the CLI's own code
+  that raised it (for example `datocms/lib/commands/schema/generate.js:142`).
+  Never the message of the error, its stack trace, or a path on your
+  computer.
+- The version of the CLI, the version of Node.js, the operating system and the
+  CPU architecture.
+- If the CLI runs in a terminal, in a CI service (and its name), or inside an
+  AI coding agent (and its name).
+- If you are logged in with `datocms login`, and if the current directory has
+  a `datocms.config.json` file. Only yes or no.
+- The names of the official `@datocms/*` plugins that you installed.
+- A random identifier of the installation. The CLI makes it on the first run,
+  and keeps it in its configuration directory.
+
+The CLI does not send API tokens, account or project identifiers, file paths,
+environment names, or content. We do not store your IP address, and we do not
+derive a location from it. For a command that a third-party plugin adds, the
+CLI does not send the name of the command.
+
+To turn telemetry off, do one of these:
+
+```sh-session
+$ datocms telemetry:disable
+$ export DATOCMS_TELEMETRY_DISABLED=1
+$ export DO_NOT_TRACK=1
+```
+
+`datocms telemetry:status` shows the current state. To see the events without
+sending them, set `DATOCMS_TELEMETRY_DEBUG=1`: the CLI then prints each event
+to stderr.
 
 # Commands
 

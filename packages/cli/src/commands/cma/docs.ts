@@ -121,6 +121,7 @@ export default class Docs extends BaseCommand {
 
       if (!result) {
         this.error(`Resource "${args.resource}" not found.`, {
+          code: 'RESOURCE_NOT_FOUND',
           suggestions: [
             'Run `datocms cma:docs` to see all available resources.',
           ],
@@ -144,6 +145,7 @@ export default class Docs extends BaseCommand {
       this.error(
         `Action "${args.action}" not found for resource "${args.resource}".`,
         {
+          code: 'ACTION_NOT_FOUND',
           suggestions: [
             `Run \`datocms cma:docs ${args.resource}\` to see available actions.`,
           ],

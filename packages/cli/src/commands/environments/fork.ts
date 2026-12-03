@@ -57,7 +57,9 @@ export default class Command extends CmaClientCommand {
       this.stopSpinnerWithFailure();
 
       if (e instanceof CmaClient.ApiError && e.findError('NOT_FOUND')) {
-        this.error(`An environment called "${srcEnvId}" does not exist`);
+        this.error(`An environment called "${srcEnvId}" does not exist`, {
+          code: 'ENVIRONMENT_NOT_FOUND',
+        });
       }
 
       if (
@@ -72,6 +74,7 @@ export default class Command extends CmaClientCommand {
         )
       ) {
         this.error(`An environment called "${newEnvId}" already exists`, {
+          code: 'ENVIRONMENT_ALREADY_EXISTS',
           suggestions: [
             `To delete the environment, run "${this.config.bin} environments:destroy ${newEnvId}"`,
           ],
@@ -85,6 +88,7 @@ export default class Command extends CmaClientCommand {
         this.error(
           'Cannot proceed with a fast fork of the environment, as some users are currently editing records',
           {
+            code: 'ACTIVE_EDITING_SESSIONS',
             suggestions: ['To proceed anyway, use the --force flag'],
           },
         );

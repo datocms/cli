@@ -27,6 +27,7 @@ export abstract class DatoProfileConfigCommand extends DatoConfigCommand {
         this.error(
           `Requested profile "${flags.profile}" but cannot find config file`,
           {
+            code: 'NO_CONFIG_FILE',
             suggestions: [
               `Create profile with "${this.config.bin} profile:set ${flags.profile}"`,
             ],
@@ -38,6 +39,7 @@ export abstract class DatoProfileConfigCommand extends DatoConfigCommand {
         this.error(
           `Requested profile "${flags.profile}" is not defined in config file "${this.datoConfigRelativePath}"`,
           {
+            code: 'PROFILE_NOT_FOUND',
             suggestions: [
               `Configure it with "${this.config.bin} profile:set ${flags.profile}"`,
             ],
@@ -51,6 +53,7 @@ export abstract class DatoProfileConfigCommand extends DatoConfigCommand {
       this.error(
         `Multiple profiles detected in config file "${this.datoConfigRelativePath}"`,
         {
+          code: 'MULTIPLE_PROFILES',
           suggestions: [
             `Specify which profile to use with the "--profile" flag, or the DATOCMS_PROFILE env variable (we look inside .env.local and .env too)`,
           ],
@@ -71,6 +74,7 @@ export abstract class DatoProfileConfigCommand extends DatoConfigCommand {
 
     if (!this.datoProfileConfig) {
       this.error('No profile specified!', {
+        code: 'NO_PROFILE',
         suggestions: [
           'Provide the --profile option or specify a DATOCMS_PROFILE env variable',
         ],

@@ -12,6 +12,7 @@ export default class Whoami extends BaseCommand {
 
     if (!credentials) {
       this.error('Not logged in.', {
+        code: 'NOT_LOGGED_IN',
         suggestions: ['Run "datocms login" to authenticate'],
       });
     }

@@ -46,6 +46,9 @@ const COMMANDS = [
   'projects:list',
   'schema:generate',
   'schema:inspect',
+  'telemetry:disable',
+  'telemetry:enable',
+  'telemetry:status',
   'unlink',
   'whoami',
 ];
@@ -82,6 +85,7 @@ describe('command loading', () => {
       'plugins',
       'projects',
       'schema',
+      'telemetry',
     ]) {
       expect(stdout).toMatch(new RegExp(`^ {2}${topic}\\s`, 'm'));
     }

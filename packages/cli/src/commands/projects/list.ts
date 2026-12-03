@@ -65,6 +65,7 @@ export default class Command extends BaseCommand {
 
     if (!credentials) {
       this.error('Not logged in.', {
+        code: 'NOT_LOGGED_IN',
         suggestions: ["Run 'datocms login' to authenticate"],
       });
     }
@@ -85,6 +86,7 @@ export default class Command extends BaseCommand {
 
     if (allProjects.length === 0) {
       this.error('No projects found.', {
+        code: 'NO_PROJECTS',
         suggestions: ['Create a project at https://dashboard.datocms.com'],
       });
     }
@@ -96,6 +98,7 @@ export default class Command extends BaseCommand {
 
     if (query && results.length === 0) {
       this.error(`No projects match '${query}'.`, {
+        code: 'NO_MATCHING_PROJECTS',
         suggestions: [
           "Run 'datocms projects:list' (no query) to see all accessible projects",
         ],
@@ -180,6 +183,7 @@ export default class Command extends BaseCommand {
       this.error(
         `Workspace '${workspaceFilter}' did not match any accessible workspace.`,
         {
+          code: 'WORKSPACE_NOT_FOUND',
           suggestions: [`Known workspaces: ${known}`],
         },
       );

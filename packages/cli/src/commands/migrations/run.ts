@@ -95,14 +95,18 @@ export default class Command extends CmaClientCommand {
     try {
       await access(migrationsDir);
     } catch {
-      this.error(`Directory "${migrationsDir}" does not exist!`);
+      this.error(`Directory "${migrationsDir}" does not exist!`, {
+        code: 'NO_MIGRATIONS_DIRECTORY',
+      });
     }
 
     if (migrationsTsconfig) {
       try {
         await access(migrationsTsconfig);
       } catch {
-        this.error(`File "${migrationsTsconfig}" does not exist!`);
+        this.error(`File "${migrationsTsconfig}" does not exist!`, {
+          code: 'NO_MIGRATIONS_TSCONFIG',
+        });
       }
     }
 
@@ -119,6 +123,7 @@ export default class Command extends CmaClientCommand {
         `You have no permissions to access the "${
           sourceEnvId ? `"${sourceEnvId}"` : 'primary'
         }" environment!`,
+        { code: 'ENVIRONMENT_NOT_ACCESSIBLE' },
       );
     }
 
@@ -143,6 +148,7 @@ export default class Command extends CmaClientCommand {
           this.error(
             'Running migrations on primary environment is not allowed!',
             {
+              code: 'PRIMARY_ENVIRONMENT_NOT_ALLOWED',
               suggestions: [
                 'The recommended workflow is to fork, run migrations on the sandbox, and then promote it.',
                 'If your migration is strictly additive (no data or schema destruction) you can override this guard with --allow-primary. WARNING: there is no rollback if the run fails partway through — the primary environment may be left in a partially-migrated state.',
@@ -198,6 +204,7 @@ export default class Command extends CmaClientCommand {
         });
       } catch {
         this.error('Detected some migrations that require legacy client', {
+          code: 'LEGACY_CLIENT_MISSING',
           suggestions: ['Please add the "datocms-client" NPM package'],
         });
       }
@@ -260,7 +267,9 @@ export default class Command extends CmaClientCommand {
               : undefined;
 
         if (!migration) {
-          this.error('The script does not export a valid migration function');
+          this.error('The script does not export a valid migration function', {
+            code: 'NO_MIGRATION_FUNCTION',
+          });
         }
 
         try {
@@ -276,7 +285,9 @@ export default class Command extends CmaClientCommand {
             this.log();
           }
 
-          this.error(`Migration "${relativePath}" failed`);
+          this.error(`Migration "${relativePath}" failed`, {
+            code: 'MIGRATION_FAILED',
+          });
         }
       }
 
@@ -358,6 +369,7 @@ export default class Command extends CmaClientCommand {
 
       if (existingEnvironment) {
         this.error(`Environment "${destinationEnvId}" already exists!`, {
+          code: 'ENVIRONMENT_ALREADY_EXISTS',
           suggestions: [
             `To execute the migrations inside the existing environment, run "${this.config.bin} migrations:run --source=${destinationEnvId} --in-place"`,
             `To delete the environment, run "${this.config.bin} environments:destroy ${destinationEnvId}"`,
@@ -391,6 +403,7 @@ export default class Command extends CmaClientCommand {
         this.error(
           'Cannot proceed with a fast fork of the environment, as some users are currently editing records',
           {
+            code: 'ACTIVE_EDITING_SESSIONS',
             suggestions: ['To proceed anyway, use the --force flag'],
           },
         );

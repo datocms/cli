@@ -44,6 +44,7 @@
     "mkdirp": "^1.0.4",
     "open": "^11.0.0",
     "prettier": "^3.4.2",
+    "std-env": "^4.3.0",
     "tsx": "^4.19.2",
     "typescript": "5.7.2"
   },
@@ -51,6 +52,10 @@
     "bin": "datocms",
     "dirname": "datocms",
     "commands": "./lib/commands",
+    "hooks": {
+      "init": "./lib/hooks/init",
+      "finally": "./lib/hooks/finally"
+    },
     "plugins": [
       "@oclif/plugin-help",
       "@oclif/plugin-plugins",
@@ -75,6 +80,9 @@
       },
       "projects": {
         "description": "Discover DatoCMS projects accessible to the authenticated account"
+      },
+      "telemetry": {
+        "description": "Enable/disable the anonymous usage data that the CLI sends"
       }
     }
   },

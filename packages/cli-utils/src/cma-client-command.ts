@@ -101,6 +101,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
 
     if (!apiToken) {
       this.error('Cannot find an API token to use to call DatoCMS!', {
+        code: 'NO_API_TOKEN',
         suggestions: [
           `The API token to use is determined by looking at:
 * The --api-token flag
@@ -164,6 +165,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
 
     if (!credentials) {
       this.error('Project is linked but no OAuth credentials found.', {
+        code: 'NOT_LOGGED_IN',
         suggestions: [
           'Run "datocms login" to authenticate',
           'Use --api-token to provide a token directly',
@@ -185,6 +187,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
       if (!site.access_token) {
         this.error(
           `Could not retrieve an API token for project "${site.name}" (ID: ${siteId}). You may not have access to this project.`,
+          { code: 'NO_PROJECT_API_TOKEN' },
         );
       }
 
@@ -195,6 +198,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
         error.findError('INVALID_AUTHORIZATION_HEADER')
       ) {
         this.error('Your OAuth token is invalid or has been revoked.', {
+          code: 'INVALID_OAUTH_TOKEN',
           suggestions: [
             'Run "datocms login" to re-authenticate',
             'Use --api-token to provide a token directly',
@@ -205,6 +209,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
       this.error(
         `Could not access linked project (ID: ${siteId}). Possible causes:\n  - The project has been deleted or moved to a different organization\n  - Your OAuth permissions have changed and you no longer have access to this project`,
         {
+          code: 'LINKED_PROJECT_NOT_ACCESSIBLE',
           suggestions: [
             'Run "datocms login" to re-authenticate with updated permissions',
             'Run "datocms link" to re-link to a project',
@@ -223,7 +228,10 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.findError('INVALID_AUTHORIZATION_HEADER')) {
+          // Keep the code of the API error. The telemetry event contains
+          // the code, and never the message.
           this.error('Invalid API token', {
+            code: 'INVALID_AUTHORIZATION_HEADER',
             suggestions: [
               'Run "datocms login" to re-authenticate',
               'Use --api-token to provide a valid token',
@@ -235,6 +243,7 @@ export abstract class CmaClientCommand extends DatoProfileConfigCommand {
           this.error(
             'The API token does not have the necessary permission to perform the operation',
             {
+              code: 'INSUFFICIENT_PERMISSIONS',
               suggestions: [
                 'Check your project permissions in the DatoCMS dashboard',
                 'Use --api-token to provide a token with the required permissions',

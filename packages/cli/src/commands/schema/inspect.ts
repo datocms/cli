@@ -143,6 +143,7 @@ export default class Command extends CmaClientCommand {
 
     if (args.filter && results.length === 0) {
       this.error(`No model or block matched "${args.filter}"`, {
+        code: 'NO_MATCHING_MODEL',
         suggestions: [
           'Run `datocms schema:inspect` without arguments to see everything',
           'Check the API key, ID, or display name of the model/block',

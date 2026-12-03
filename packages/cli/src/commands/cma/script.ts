@@ -174,6 +174,7 @@ export default class Command extends CmaClientCommand {
       this.error(
         `Conflicting file paths: --file "${flags.file}" vs positional "${args.file}"`,
         {
+          code: 'CONFLICTING_FILE_PATHS',
           suggestions: [
             'Pass the file path once, either as --file or as a positional argument',
           ],
@@ -204,6 +205,7 @@ export default class Command extends CmaClientCommand {
         `Could not read script from "${filePath}": ${
           err instanceof Error ? err.message : String(err)
         }`,
+        { code: 'SCRIPT_NOT_READABLE' },
       );
     }
 
@@ -230,6 +232,7 @@ export default class Command extends CmaClientCommand {
     if (!defaultExport) {
       if (timeoutHandle) clearTimeout(timeoutHandle);
       this.error('Script does not export a valid default function', {
+        code: 'NO_DEFAULT_EXPORT',
         suggestions: [
           'Add `export default async function(client) { ... }` to the script',
           'For top-level-await scripts, pipe the source via stdin instead of passing a file path',
@@ -247,7 +250,9 @@ export default class Command extends CmaClientCommand {
         this.log('----');
         this.log();
       }
-      this.error(`Script "${relative(process.cwd(), absolutePath)}" failed`);
+      this.error(`Script "${relative(process.cwd(), absolutePath)}" failed`, {
+        code: 'SCRIPT_FAILED',
+      });
     } finally {
       if (timeoutHandle) clearTimeout(timeoutHandle);
     }
@@ -285,6 +290,7 @@ export default class Command extends CmaClientCommand {
           this.log(validation.output);
           this.printAgentBanner('Script failed TypeScript validation.');
           this.error('Script failed TypeScript validation', {
+            code: 'SCRIPT_TYPE_ERRORS',
             suggestions: [
               'Fix the errors above and try again',
               'Browse the API reference with `datocms cma:docs` (list resources), `datocms cma:docs <resource>` (e.g. `items`), or `datocms cma:docs <resource> <action>` (e.g. `items create`) to learn how to use the client',
@@ -309,10 +315,13 @@ export default class Command extends CmaClientCommand {
         if (result.cause === 'timeout') {
           this.error(
             `Script exceeded the timeout of ${flags.timeout} seconds and was terminated`,
+            { code: 'SCRIPT_TIMEOUT' },
           );
         }
         if (result.cause === 'error') {
-          this.error(`Failed to spawn script runner: ${result.error}`);
+          this.error(`Failed to spawn script runner: ${result.error}`, {
+            code: 'SCRIPT_RUNNER_NOT_STARTED',
+          });
         }
         this.exit(result.exitCode || 1);
       }
@@ -345,7 +354,7 @@ export default class Command extends CmaClientCommand {
     const message = `${header}\n\n${blocked}`;
 
     this.printAgentBanner('Script failed structural validation.');
-    this.error(message);
+    this.error(message, { code: 'SCRIPT_STRUCTURE_INVALID' });
   }
 
   private printAgentBanner(context: string): void {
@@ -420,6 +429,7 @@ export default class Command extends CmaClientCommand {
     return setTimeout(() => {
       this.error(
         `Script exceeded the timeout of ${timeoutSeconds} seconds and was terminated`,
+        { code: 'SCRIPT_TIMEOUT' },
       );
     }, timeoutSeconds * 1000);
   }
@@ -455,6 +465,7 @@ export default class Command extends CmaClientCommand {
         missingModule === '@datocms/cli/lib/cma-client-node'
       ) {
         this.error(`Cannot resolve "${missingModule}" from the script`, {
+          code: 'MODULE_NOT_FOUND',
           suggestions: [
             `Install it in the script's project: cd "${scriptDir}" && npm i datocms`,
           ],
@@ -472,6 +483,7 @@ export default class Command extends CmaClientCommand {
           this.error(
             `Cannot resolve local module "${missingModule}" imported by the script`,
             {
+              code: 'LOCAL_MODULE_NOT_FOUND',
               suggestions: [
                 `Generate schema types with: datocms schema:generate ${missingModule}.ts`,
                 'Or remove `Schema.*` usages from the script if you do not need typed records',
@@ -482,6 +494,7 @@ export default class Command extends CmaClientCommand {
         this.error(
           `Cannot resolve local module "${missingModule}" imported by the script`,
           {
+            code: 'LOCAL_MODULE_NOT_FOUND',
             suggestions: [
               `Check the path is correct relative to ${absolutePath}`,
             ],
@@ -490,6 +503,7 @@ export default class Command extends CmaClientCommand {
       }
 
       this.error(`Cannot resolve "${missingModule ?? 'a module'}"`, {
+        code: 'MODULE_NOT_FOUND',
         suggestions: [
           "Install the missing package in your script's project",
           'Make sure the script is inside a directory that resolves to a valid node_modules',
@@ -503,6 +517,7 @@ export default class Command extends CmaClientCommand {
   private async readStdin(): Promise<string> {
     if (process.stdin.isTTY) {
       this.error('No script provided', {
+        code: 'NO_SCRIPT',
         suggestions: [
           'Pass a file path as a positional argument: `datocms cma:script <path>`',
           'Or use the --file flag: `datocms cma:script --file <path>`',

@@ -28,6 +28,10 @@ process.env.DATOCMS_CACHE_DIR = join(home, 'oclif-cache');
 // Do not ask the npm registry for a newer version of the CLI.
 process.env.DATOCMS_SKIP_NEW_VERSION_CHECK = 'true';
 
+// Do not send usage data from the tests. `telemetry.test.ts` removes this
+// variable, and sets DATOCMS_TELEMETRY_DEBUG to print the events instead.
+process.env.DATOCMS_TELEMETRY_DISABLED = 'true';
+
 // cma:script installs packages with npm. Keep the npm download cache between
 // runs, so that only the first run downloads them. It holds only copies of
 // public packages, so it cannot change what a test sees.

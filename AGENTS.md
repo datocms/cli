@@ -90,6 +90,11 @@ npm run prepack  # Build + generate oclif manifest
   (`test/helpers/isolate.ts`), so the tests never see the stored login,
   installed plugins or `.env` of the person who runs them. The tests outside
   `test/live/` need no network or account
+- The login endpoint allows 50 logins before it answers 429 for many hours,
+  and all the test accounts share that limit. `packages/cli` logs in once for
+  each run (`test/helpers/login.ts`), and only if the run includes a file from
+  `test/live/`. To run the offline tests only:
+  `npx vitest run --exclude 'test/live/**'` in `packages/cli`
 - `@oclif/test` splits command arguments on spaces, so a test cannot pass an
   argument that contains a space
 - A test that needs a real stdin or a real child process (`cma:script` with a
@@ -104,6 +109,31 @@ npm run prepack  # Build + generate oclif manifest
 - TypeScript strict mode enabled
 - Uses single quotes, space indentation
 - Ignores generated `lib/` directories
+
+## Telemetry
+
+The `datocms` package sends one anonymous `command run` event to PostHog after
+each command, from two oclif hooks (`packages/cli/src/hooks/`) that call
+`packages/cli/src/utils/telemetry.ts`. The hooks also cover the commands of the
+plugins.
+
+- An event must contain no account, project or content data, and no value that
+  the user typed. When you add a property, add it to the "Telemetry" section of
+  `packages/cli/README.md` too
+- Telemetry must never fail or slow a command: each function catches its own
+  errors, and a detached child process sends the event
+- A checkout of this repository sends nothing: the code finds the `src`
+  directory, which the package on npm does not have. This covers the tests,
+  `bin/dev` and `bin/run`. `test/telemetry.test.ts` uses
+  `DATOCMS_TELEMETRY_DEBUG`, which prints the events to stderr and sends nothing
+- The `std-env` package finds the CI service and the AI agent. Do not add a
+  list of environment variables to this repository
+- An error that the CLI raises with `this.error` gets a `code` option (for
+  example `NO_API_TOKEN`). The event contains the code, never the message
+- For an error, the event also contains `error_location`: the file and line of
+  the first stack frame that is in one of our packages, as a path in the
+  package. `error_type` is `CustomError` for an error class that JavaScript,
+  oclif or the API client does not define, because a user script can name it
 
 ## Migration System
 

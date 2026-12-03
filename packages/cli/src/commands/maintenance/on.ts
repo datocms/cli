@@ -33,6 +33,7 @@ export default class Command extends CmaClientCommand {
         this.error(
           'Cannot activate maintenance mode as some users are currently editing records',
           {
+            code: 'ACTIVE_EDITING_SESSIONS',
             suggestions: ['To proceed anyway, use the --force flag'],
           },
         );

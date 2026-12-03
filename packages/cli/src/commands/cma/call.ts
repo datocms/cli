@@ -154,6 +154,7 @@ export default class Call extends CmaClientCommand {
     this.error(
       'Could not load resources.json from @datocms/cma-client package',
       {
+        code: 'RESOURCES_NOT_LOADED',
         suggestions: [
           'This might be an installation issue. Try running `npm install` again.',
         ],
@@ -184,6 +185,7 @@ export default class Call extends CmaClientCommand {
 
     if (!resource) {
       this.error(`Resource "${userInput}" not found.`, {
+        code: 'RESOURCE_NOT_FOUND',
         suggestions: this.getResourceSuggestions(resources, userInput),
       });
     }
@@ -206,6 +208,7 @@ export default class Call extends CmaClientCommand {
       this.error(
         `Method "${methodName}" not found for resource "${resource.jsonApiType}".`,
         {
+          code: 'METHOD_NOT_FOUND',
           suggestions: this.getMethodSuggestions(resource, methodName),
         },
       );
@@ -258,6 +261,7 @@ export default class Call extends CmaClientCommand {
           : '';
 
       this.error(`Too many arguments for ${args.method} method`, {
+        code: 'TOO_MANY_ARGUMENTS',
         suggestions: [
           `This method requires ${expectedPlaceholders} parameter(s)${
             expectedPlaceholders > 0
@@ -290,6 +294,7 @@ export default class Call extends CmaClientCommand {
         .join(', ');
 
       this.error(`Missing required parameters for ${args.method} method`, {
+        code: 'MISSING_PARAMETERS',
         suggestions: [
           `This method requires ${endpoint.urlPlaceholders.length} parameter(s): ${parameterList}`,
           `Usage: ${this.config.bin} ${this.id} ${args.resource} ${args.method} ${placeholderNames}`,
@@ -328,6 +333,7 @@ export default class Call extends CmaClientCommand {
       return JSON5.parse(jsonString);
     } catch {
       this.error(`Invalid JSON/JSON5 in ${flagName} flag`, {
+        code: 'INVALID_JSON',
         suggestions: [
           'Make sure your JSON/JSON5 is properly formatted',
           `Example: ${flagName} '{name: "My Item", value: 123}'`,
@@ -348,6 +354,7 @@ export default class Call extends CmaClientCommand {
     if (dataFlag && !acceptsBody) {
       this.error(
         `Method "${args.method}" does not accept a request body (--data flag).`,
+        { code: 'UNEXPECTED_REQUEST_BODY' },
       );
     }
 
@@ -356,6 +363,7 @@ export default class Call extends CmaClientCommand {
       this.error(
         `Method "${args.method}" requires a request body (--data flag).`,
         {
+          code: 'MISSING_REQUEST_BODY',
           suggestions: [
             'Provide request body data using the --data flag',
             `Example: ${this.config.bin} ${this.id} ${args.resource} ${args.method} --data '{key: "value"}'`,
@@ -406,7 +414,11 @@ export default class Call extends CmaClientCommand {
 
   private handleApiError(error: unknown, _endpoint: Endpoint): void {
     if (error instanceof CmaClient.ApiError) {
-      this.error(`API Error: ${error.message}`);
+      // Keep the code of the API error. The telemetry event contains the
+      // code, and never the message.
+      const code = error.errors[0]?.attributes.code;
+
+      this.error(`API Error: ${error.message}`, code ? { code } : {});
     }
   }
 
@@ -422,6 +434,7 @@ export default class Call extends CmaClientCommand {
       this.error(
         `Could not find client for resource "${resource.jsonApiType}".`,
         {
+          code: 'RESOURCE_CLIENT_NOT_FOUND',
           suggestions: [
             `Expected client property: ${resource.namespace}`,
             'This might be an internal error. Please report this issue.',
@@ -444,6 +457,7 @@ export default class Call extends CmaClientCommand {
       this.error(
         `Method "${methodName}" is not available on the ${resource.namespace} client.`,
         {
+          code: 'METHOD_NOT_AVAILABLE',
           suggestions: [
             'This might be an internal error. Please report this issue.',
           ],

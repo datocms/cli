@@ -98,6 +98,7 @@ export default class Command extends DatoConfigCommand {
           this.error(
             'Not logged in, and OAuth login requires an interactive terminal.',
             {
+              code: 'LOGIN_NEEDS_TERMINAL',
               suggestions: [
                 'Run "datocms login" in a terminal first, then retry this command',
               ],
@@ -117,6 +118,7 @@ export default class Command extends DatoConfigCommand {
         this.error(
           'Running in a non-interactive shell and no --site-id was provided.',
           {
+            code: 'NO_SITE_ID',
             suggestions: [
               'Pass --site-id=<ID> (and --organization-id=<ID> if needed) to skip the project selection prompt',
               'Run the command in an interactive terminal to pick a project via browser login',
@@ -385,6 +387,7 @@ export default class Command extends DatoConfigCommand {
             : ''
         }`,
         {
+          code: 'PROJECT_NOT_FOUND',
           suggestions: [
             'Check that the project ID is correct',
             ...(organizationId
@@ -480,6 +483,7 @@ export default class Command extends DatoConfigCommand {
 
     if (workspaceChoices.length === 0) {
       this.error('No projects found in any workspace.', {
+        code: 'NO_PROJECTS',
         suggestions: ['Create a project at https://dashboard.datocms.com'],
       });
     }

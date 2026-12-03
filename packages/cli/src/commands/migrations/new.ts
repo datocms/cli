@@ -232,13 +232,17 @@ export default class Command extends CmaClientCommand {
     const newEnv = allEnvironments.find((env) => env.id === newEnvironmentId);
 
     if (!newEnv) {
-      this.error(`Environment "${newEnvironmentId}" does not exist`);
+      this.error(`Environment "${newEnvironmentId}" does not exist`, {
+        code: 'ENVIRONMENT_NOT_FOUND',
+      });
     }
 
     const oldEnv = allEnvironments.find((env) => env.id === oldEnvironmentId);
 
     if (!oldEnv) {
-      this.error(`Environment "${oldEnvironmentId}" does not exist`);
+      this.error(`Environment "${oldEnvironmentId}" does not exist`, {
+        code: 'ENVIRONMENT_NOT_FOUND',
+      });
     }
 
     const newClient = await this.buildClient({ environment: newEnvironmentId });
