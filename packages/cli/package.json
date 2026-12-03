@@ -32,11 +32,11 @@
     "@datocms/rest-api-reference": "^6.1.0",
     "@datocms/rest-client-utils": "^6.1.0",
     "@inquirer/prompts": "^7.8.4",
-    "@oclif/plugin-autocomplete": "^3",
-    "@oclif/plugin-help": "^6",
-    "@oclif/plugin-not-found": "^3",
-    "@oclif/plugin-plugins": "^5",
-    "@oclif/plugin-warn-if-update-available": "^3",
+    "@oclif/plugin-autocomplete": "^4",
+    "@oclif/plugin-help": "^7",
+    "@oclif/plugin-not-found": "^4",
+    "@oclif/plugin-plugins": "^7",
+    "@oclif/plugin-warn-if-update-available": "^4",
     "@toon-format/toon": "^2.1.0",
     "env-paths": "^2.2.1",
     "json5": "^2.2.3",
@@ -85,7 +85,7 @@
     "test": "vitest run"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "bugs": "https://github.com/datocms/cli/issues",
   "keywords": ["datocms", "cli"],
@@ -96,6 +96,6 @@
     "@types/lodash": "^4.17.20",
     "@types/mkdirp": "^1.0.2",
     "@types/prettier": "^2.7.1",
-    "oclif": "^4"
+    "oclif": "^6"
   }
 }

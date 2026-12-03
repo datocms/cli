@@ -20,7 +20,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@oclif/core": "^4",
+    "@oclif/core": "^5",
     "datocms": "^4.0.29"
   },
   "oclif": {
@@ -29,7 +29,7 @@
     "plugins": ["datocms"]
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "bugs": "https://github.com/datocms/cli/issues",
   "keywords": ["datocms", "cli"]

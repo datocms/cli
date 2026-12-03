@@ -4,7 +4,7 @@
   "description": "Plugin for DatoCMS CLI to import projects from Contentful to DatoCMS",
   "keywords": ["contentful", "datocms", "import"],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "author": "DatoCMS <support@datocms.com>",
   "homepage": "https://github.com/datocms/cli#readme",
@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@datocms/cli-utils": "^4.2.0",
-    "@oclif/core": "^4",
+    "@oclif/core": "^5",
     "@whatwg-node/fetch": "^0.10.13",
     "async-scheduler": "^1.4.4",
     "contentful-management": "^10.46.4",
@@ -45,13 +45,13 @@
   },
   "devDependencies": {
     "@datocms/dashboard-client": "^6.1.0",
-    "@oclif/test": "^4",
+    "@oclif/test": "^5",
     "@types/humps": "^2.0.1",
     "@types/listr": "^0.14.4",
     "@types/lodash": "^4.17.20",
     "@types/pluralize": "^0.0.29",
     "dotenv": "^16.0.2",
-    "oclif": "^4"
+    "oclif": "^6"
   },
   "oclif": {
     "commands": "./lib/commands",
