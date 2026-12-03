@@ -1,5 +1,33 @@
 # @datocms/cli-plugin-contentful
 
+## 5.0.0
+
+### Major Changes
+
+- 5f7a807: Require Node.js 22 or newer, and move to oclif 5.
+
+  - Every package now needs Node.js 22.0.0 or newer. On Node.js 18 or 20, stay on version 4.
+  - `@oclif/core` goes from 4 to 5. The bundled oclif plugins move to their versions for oclif 5: `plugin-help` 7, `plugin-plugins` 7, `plugin-autocomplete` 4, `plugin-not-found` 4 and `plugin-warn-if-update-available` 4. The commands, their flags and their output do not change.
+  - Plugins that you installed with `datocms plugins:install`, including the WordPress and Contentful importers at version 4, continue to work.
+  - `@datocms/cli-utils` moves `tty-table` from 4 to 7, which removes a moderate advisory in `csv-parse`.
+
+### Minor Changes
+
+- a25a7ff: Show the DatoCMS text faces in the terminal.
+
+  - While a task runs, a face moves its eyes next to the label (`Forking environment... [••]`). When the task stops, the line is `Forking environment... done`, as before.
+  - A face plays one time at the end of `login`, `logout`, `link`, `environments:promote`, `maintenance:on`, `maintenance:off`, `migrations:run`, `wordpress:import` and `contentful:import`.
+  - The first line of the main help (`datocms`, `datocms --help`) ends with `[••]`.
+  - The faces show only to a person at a terminal. With `--json`, in a pipe or in CI, the output does not change. Set `DATOCMS_NO_FACES=1` to stop them.
+  - `@datocms/cli-utils` exports `createFaceSpinner`, `playFace` and `facesEnabled`, and `BaseCommand` has a `playFace` method. `BaseCommand.startSpinner` takes only the label: the `status` and `opts` arguments, which no command used, are gone.
+
+### Patch Changes
+
+- Updated dependencies [6e9ec38]
+- Updated dependencies [a25a7ff]
+- Updated dependencies [5f7a807]
+  - @datocms/cli-utils@5.0.0
+
 ## 4.2.0
 
 ### Minor Changes

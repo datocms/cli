@@ -1,6 +1,6 @@
 {
   "name": "@datocms/cli",
-  "version": "4.0.29",
+  "version": "5.0.0",
   "description": "Legacy scoped alias for the `datocms` package",
   "author": "Stefano Verna <s.verna@datocms.com>",
   "bin": {
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@oclif/core": "^5",
-    "datocms": "^4.0.29"
+    "datocms": "^5.0.0"
   },
   "oclif": {
     "bin": "datocms",
