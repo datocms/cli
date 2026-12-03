@@ -1,5 +1,36 @@
 # datocms
 
+## 5.1.0
+
+### Patch Changes
+
+- bd758de: Put the text face at the end of the last line of a command, not on a line of its own.
+
+  - The face now ends the sentence, in the same color: `Login successful! Credentials saved. [•ᴗ•]/`, `Promoting environment "x"... done \\[^ᴗ^]/`. This is the rule of the website: a face comes after a full sentence, joined to its last word.
+  - `wordpress:import` and `contentful:import` end with a new line, `Import completed.`, which the face follows. This line also shows in a pipe and in CI.
+  - `@datocms/cli-utils`: `BaseCommand` has `logWithFace(message, name, style?)` and `stopSpinnerWithFace(name, message?)`, which replace `BaseCommand.playFace(name)`. `playFace` takes `text` and `style` options, the spinner has `stopWithFace`, and `saveDatoConfig` takes an optional face.
+
+- bd758de: Give the correct help for an `INSUFFICIENT_PERMISSIONS` error. Before, the CLI said to check the permissions "in the DatoCMS dashboard" in each case. Now the help comes from the source of the token:
+
+  - A token from `--api-token` or from the environment: the CLI points to the API tokens in the settings of the project.
+  - A linked project (`datocms login`): the CLI names the two possible limits. The first is the role of your account in the project. The second is the level of access that you gave to the CLI, with the page of the dashboard that shows it.
+
+- bd758de: Show only the short message for an API error that the CLI explains (`INVALID_AUTHORIZATION_HEADER`, `INSUFFICIENT_PERMISSIONS`). Before, the full error object and its stack came first.
+
+  An error that the CLI does not explain is shorter too:
+
+  - An API error shows one time, on stderr, as an outline: the status, the request, then each error with its code, its details and the address of its documentation. The stack shows only with `DATOCMS_DEBUG=1`, and the message says so.
+  - Other errors show their stack one time, on stderr, as plain text.
+  - With `--json`, an error is now JSON on stdout (`{ "error": { "name", "message", "code", "errors" } }`). Before, stdout got a dump that was not JSON.
+  - Nothing about an error goes to stdout without `--json`.
+
+  The messages of the CLI have no exclamation marks now: `FAILED`, `Login successful.`, `An environment called "x" does not exist`.
+
+- Updated dependencies [bd758de]
+- Updated dependencies [bd758de]
+- Updated dependencies [bd758de]
+  - @datocms/cli-utils@5.1.0
+
 ## 5.0.0
 
 ### Major Changes
