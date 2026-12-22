@@ -459,8 +459,27 @@ export default class Command extends CmaClientCommand {
           }
 
           this.stopSpinner();
-        } catch (_e) {
+        } catch (e) {
           this.stopSpinnerWithFailure();
+
+          // Stop here. Without the model, the CLI cannot record the scripts,
+          // and the next run does them again.
+          if (
+            e instanceof CmaClient.ApiError &&
+            e.findError('INSUFFICIENT_PERMISSIONS')
+          ) {
+            this.error(
+              `Cannot create the "${migrationModelApiKey}" model, which keeps track of the migrations already run. No migration script was run`,
+              {
+                code: 'MIGRATIONS_MODEL_NOT_CREATED',
+                suggestions: [
+                  'Use credentials that can change the schema: run "datocms login", or use an API token whose role can edit models and fields',
+                ],
+              },
+            );
+          }
+
+          throw e;
         }
 
         return migrationItemType;
@@ -483,14 +502,22 @@ export default class Command extends CmaClientCommand {
       { skip_menu_item_creation: true },
     );
 
-    await client.fields.create(model.id, {
-      label: 'Migration file name',
-      api_key: 'name',
-      field_type: 'string',
-      validators: {
-        required: {},
-      },
-    });
+    try {
+      await client.fields.create(model.id, {
+        label: 'Migration file name',
+        api_key: 'name',
+        field_type: 'string',
+        validators: {
+          required: {},
+        },
+      });
+    } catch (e) {
+      // Delete the new model. If it stays without its field, the next run
+      // finds it, does the scripts, and then cannot record them.
+      // If the deletion fails too, keep the first error.
+      await client.itemTypes.destroy(model.id).catch(() => {});
+      throw e;
+    }
 
     return model;
   }
